@@ -1543,6 +1543,176 @@ updateUserStatus($conn, $user_id, 'online');
         .toast.success { background: var(--success-color); }
         .toast.error { background: var(--error-color); }
         .toast.warning { background: var(--warning-color); }
+        
+        /* Stories Viewer Modal */
+        .stories-viewer-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .stories-viewer-content {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow: hidden;
+        }
+        
+        .stories-progress-container {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            padding: 0 16px;
+            z-index: 100;
+        }
+        
+        .story-progress-bars {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+        
+        .progress-bar-container {
+            flex: 1;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: #fff;
+            border-radius: 2px;
+            transition: width 0.1s linear;
+        }
+        
+        .story-content-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+        }
+        
+        .story-image, .story-video {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .story-header {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            padding: 0 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+        }
+        
+        .username {
+            color: #fff;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .time-ago {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 12px;
+        }
+        
+        .close-stories-btn {
+            background: rgba(0, 0, 0, 0.4);
+            border: none;
+            color: #fff;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .stories-navigation {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            z-index: 90;
+        }
+        
+        .nav-left, .nav-right {
+            flex: 1;
+            height: 100%;
+            cursor: pointer;
+        }
+        
+        .nav-left {
+            background: linear-gradient(to right, rgba(0,0,0,0.3), transparent);
+        }
+        
+        .nav-right {
+            background: linear-gradient(to left, rgba(0,0,0,0.3), transparent);
+        }
+        
+        .user-avatars-sidebar {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            z-index: 100;
+        }
+        
+        .user-avatar-item {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .user-avatar-item.active {
+            border-color: #fff;
+            transform: scale(1.2);
+        }
+        
+        .user-avatar-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
 
         /* Message reactions */
         .message-reactions {
@@ -1639,6 +1809,28 @@ updateUserStatus($conn, $user_id, 'online');
             <div class="stories-container">
                 <div class="stories-title">Stories</div>
                 <div class="stories-list">
+                    <div class="story-item add-story" id="addStoryBtn" style="cursor:pointer;">
+                        <div class="story-avatar-container" style="position:relative;">
+                            <img src="assets/uploads/profiles/<?php echo htmlspecialchars($user['profile_pic']); ?>" class="story-avatar" alt="Add Story">
+                            <div style="position:absolute;bottom:0;right:0;background:#2196f3;color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:16px;">
+                                <i class="fas fa-plus"></i>
+                            </div>
+                        </div>
+                        <div class="story-username" style="font-weight:600;">Your Story</div>
+                    </div>
+                    <input type="file" id="storyFileInput" accept="image/*,video/*" style="display:none;">
+
+                    
+
+                    <div class="story-item" id="viewAllStoriesBtn" style="flex-direction: column; align-items: center; cursor: pointer;">
+                        <div class="story-avatar-container">
+                            <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--story-ring); display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-th-large" style="font-size: 24px; color: white;"></i>
+                            </div>
+                        </div>
+                        <div class="story-username" style="font-weight: 600;">View All</div>
+                    </div>
+                    
                     <?php if (!empty($stories)): ?>
                         <?php foreach ($stories as $story): ?>
                             <div class="story-item" data-story-id="<?php echo $story['story_id']; ?>">
@@ -1906,6 +2098,37 @@ updateUserStatus($conn, $user_id, 'online');
         </div>
     </div>
 
+    <!-- STORIES VIEWER MODAL -->
+    <div id="storiesViewerModal" class="stories-viewer-modal hidden">
+        <div class="stories-viewer-content">
+            <div class="stories-progress-container">
+                <div class="story-progress-bars" id="storyProgressBars">
+                    <!-- Progress bars will be added here dynamically -->
+                </div>
+            </div>
+            <div class="story-content-container" id="storyContentContainer">
+                <!-- Story content will be loaded here dynamically -->
+            </div>
+            <div class="story-header">
+                <div class="user-info">
+                    <img src="" alt="User" class="user-avatar" id="storyUserAvatar">
+                    <span class="username" id="storyUsername"></span>
+                    <span class="time-ago" id="storyTimeAgo"></span>
+                </div>
+                <button class="close-stories-btn" id="closeStoriesBtn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="stories-navigation">
+                <div class="nav-left" id="navLeft"></div>
+                <div class="nav-right" id="navRight"></div>
+            </div>
+            <div class="user-avatars-sidebar" id="userAvatarsSidebar">
+                <!-- User avatars will be added here dynamically -->
+            </div>
+        </div>
+    </div>
+
     <!-- MODALS AND OVERLAYS -->
     <div class="modal-overlay hidden" id="modalOverlay"></div>
 
@@ -2049,18 +2272,19 @@ updateUserStatus($conn, $user_id, 'online');
             const currentCategory = 'smileys';
             
             // Load default emoji category
-            loadEmojiCategory(currentCategory);
+            loadEmojiCategory('smileys');
             
             // Category click handlers
-            $('.emoji-category').on('click', function() {
+            $('.emoji-category').off('click').on('click', function() {
                 $('.emoji-category').removeClass('active');
                 $(this).addClass('active');
                 const category = $(this).data('category');
                 loadEmojiCategory(category);
             });
+
             
             // Emoji search
-            $('#emojiSearch').on('input', function() {
+            $('#emojiSearch').off('input').on('input', function() {
                 const searchTerm = $(this).val().toLowerCase();
                 if (searchTerm) {
                     searchEmojis(searchTerm);
@@ -2074,12 +2298,12 @@ updateUserStatus($conn, $user_id, 'online');
         function loadEmojiCategory(category) {
             const emojiGrid = $('#emojiGrid');
             emojiGrid.empty();
-            
+
             if (emojiCategories[category]) {
                 emojiCategories[category].forEach(emoji => {
                     const emojiItem = $('<div class="emoji-item">' + emoji + '</div>');
                     emojiItem.on('click', function() {
-                        insertEmoji(emoji);
+                        insertEmojiToInput(emoji);
                     });
                     emojiGrid.append(emojiItem);
                 });
@@ -2108,19 +2332,18 @@ updateUserStatus($conn, $user_id, 'online');
 
         // Insert emoji into message input
         function insertEmoji(emoji) {
-            const messageInput = $('#messageInput')[0];
-            const start = messageInput.selectionStart;
-            const end = messageInput.selectionEnd;
-            const text = messageInput.value;
-            const before = text.substring(0, start);
-            const after = text.substring(end, text.length);
-            
-            messageInput.value = before + emoji + after;
-            messageInput.selectionStart = messageInput.selectionEnd = start + emoji.length;
-            
-            $('#emojiPicker').addClass('hidden');
-            messageInput.focus();
-            
+            const $input = $('#messageInput');
+            const input = $input[0];
+            const start = input.selectionStart;
+            const end = input.selectionEnd;
+            const text = input.value;
+            input.value = text.slice(0, start) + emoji + text.slice(end);
+            input.selectionStart = input.selectionEnd = start + emoji.length;
+            $input.focus();
+            updateSendButtonState();
+            autoResizeTextarea();
+            $('#emojiPicker').removeClass('show');
+        
             // Update send button state
            
             updateSendButtonState();
@@ -2129,6 +2352,10 @@ updateUserStatus($conn, $user_id, 'online');
 
         // Initialize event listeners
         function initializeEventListeners() {
+            // Add story button click handler
+            $('#addStoryBtn').on('click', function() {
+                addStory();
+            });
 
             // Back to contacts button
             $('#backToContacts').on('click', function() {
@@ -2153,23 +2380,51 @@ updateUserStatus($conn, $user_id, 'online');
                 $('#infoSidebar').removeClass('active');
             });
 
-            // Chat item click handler
-            $(document).on('click', '.chat-item', function() {
-                const userId = <?php echo $user_id; ?>; // your own user ID
-                const partnerId = $(this).data('user-id'); // the other user's ID
-                const username = $(this).data('username');
-                loadChat(userId, partnerId, username);
-                $('#defaultChatView').addClass('hidden');
-                $('#activeChatView').removeClass('hidden');
-                // Set global variables for sending messages
-                currentUserId = userId;
-                currentPartnerId = partnerId;
-                currentUsername = username;
+        // Chat item click handler
+        $(document).on('click', '.chat-item', function() {
+            const userId = <?php echo $user_id; ?>; // your own user ID
+            const partnerId = $(this).data('user-id'); // the other user's ID
+            const username = $(this).data('username');
+            loadChat(userId, partnerId, username);
+            $('#defaultChatView').addClass('hidden');
+            $('#activeChatView').removeClass('hidden');
+            // Set global variables for sending messages
+            currentUserId = userId;
+            currentPartnerId = partnerId;
+            currentUsername = username;
+        });
+
+        // Story item click handler
+        $(document).on('click', '.story-item', function() {
+            const storyId = $(this).data('story-id');
+            if (!storyId) return; // Ignore "Add Story" and "View All" buttons
+            // Open the stories viewer modal and show this story
+            $('#storiesViewerModal').removeClass('hidden');
+            $('#modalOverlay').removeClass('hidden');
+            $('#storyContentContainer').html('<div style="color:white;text-align:center;padding:40px;">Loading story...</div>');
+            $.get('stories/get_story.php', { story_id: storyId }, function(response) {
+                try {
+                    const data = JSON.parse(response);
+                    if (data.success && data.story) {
+                        // Use your displayStory logic
+                        displayStory(data.story, {
+                            username: data.story.username,
+                            profile_pic: data.story.profile_pic
+                        });
+                    } else {
+                        $('#storyContentContainer').html('<div style="color:white;text-align:center;padding:40px;">Story not found</div>');
+                    }
+                } catch (e) {
+                    $('#storyContentContainer').html('<div style="color:white;text-align:center;padding:40px;">Error loading story</div>');
+                }
+            }).fail(function() {
+                $('#storyContentContainer').html('<div style="color:white;text-align:center;padding:40px;">Failed to load story</div>');
             });
-            // Story item click handler
-            $(document).on('click', '.story-item', function() {
-                const storyId = $(this).data('story-id');
-                viewStory(storyId);
+        });
+            
+            // View All Stories button click handler
+            $('#viewAllStoriesBtn').on('click', function() {
+                viewAllStories();
             });
 
             // Message input handlers
@@ -3168,6 +3423,323 @@ updateUserStatus($conn, $user_id, 'online');
             // Implement story viewer
             console.log('Viewing story:', storyId);
         }
+        
+        // View all stories
+        function viewAllStories() {
+            // Show the stories viewer modal
+            $('#storiesViewerModal').removeClass('hidden');
+            $('#modalOverlay').removeClass('hidden');
+            
+            // Load all stories
+            loadAllStories();
+        }
+        
+        // Load all stories for the viewer
+        function loadAllStories() {
+            $.ajax({
+                url: 'stories/get_all_stories.php',
+                type: 'GET',
+                success: function(response) {
+                    try {
+                        const data = JSON.parse(response);
+                        if (data.success) {
+                            renderStoriesViewer(data.stories);
+                        } else {
+                            showToast('Failed to load stories', 'error');
+                            $('#storiesViewerModal').addClass('hidden');
+                            $('#modalOverlay').addClass('hidden');
+                        }
+                    } catch (e) {
+                        showToast('Error loading stories', 'error');
+                        $('#storiesViewerModal').addClass('hidden');
+                        $('#modalOverlay').addClass('hidden');
+                    }
+                },
+                error: function() {
+                    showToast('Failed to load stories', 'error');
+                    $('#storiesViewerModal').addClass('hidden');
+                    $('#modalOverlay').addClass('hidden');
+                }
+            });
+        }
+        
+        // Render the stories viewer modal
+        function renderStoriesViewer(stories) {
+            // Show the stories viewer modal
+            if (!stories || stories.length === 0) {
+                $('#storyContentContainer').html('<div style="color:white;text-align:center;padding:40px;">No stories available</div>');
+                return;
+            }
+            // Group stories by user
+            const users = {};
+            stories.forEach(story => {
+                if (!users[story.user_id]) {
+                    users[story.user_id] = {
+                        user_id: story.user_id,
+                        username: story.username,
+                        profile_pic: story.profile_pic,
+                        stories: []
+                    };
+                }
+                users[story.user_id].stories.push(story);
+            });
+            
+            // Create progress bars for each user
+            let progressBarHtml = '';
+            Object.values(users).forEach(user => {
+                const userStories = user.stories;
+                if (userStories && userStories.length > 0) {
+                    progressBarHtml += `<div class="progress-bar-container" data-user-id="${user.user_id}">`;
+                    userStories.forEach((story, index) => {
+                        progressBarHtml += `<div class="progress-bar" data-story-id="${story.story_id}" style="width: 0%;"></div>`;
+                    });
+                    progressBarHtml += '</div>';
+                }
+            });
+            $('#storyProgressBars').html(progressBarHtml);
+            
+            // Create user avatars sidebar
+            let avatarsHtml = '';
+            Object.values(users).forEach(user => {
+                avatarsHtml += `
+                    <div class="user-avatar-item" data-user-id="${user.user_id}">
+                        <img src="assets/uploads/profiles/${user.profile_pic}" alt="${user.username}">
+                    </div>
+                `;
+            });
+            $('#userAvatarsSidebar').html(avatarsHtml);
+            
+            // Load first user's first story
+            if (Object.keys(users).length > 0) {
+                const firstUserId = Object.keys(users)[0];
+                loadUserStories(firstUserId, users);
+            }
+            
+            // Add event listeners for the close button
+            $('#closeStoriesBtn').off('click').on('click', function() {
+                $('#storiesViewerModal').addClass('hidden');
+                $('#modalOverlay').addClass('hidden');
+            });
+            
+            // Add event listeners for navigation
+            $('#navLeft').off('click').on('click', function() {
+                // Navigate to previous story
+                navigateStories(-1);
+            });
+            
+            $('#navRight').off('click').on('click', function() {
+                // Navigate to next story
+                navigateStories(1);
+            });
+            
+            // Add event listeners for user avatars
+            $('.user-avatar-item').off('click').on('click', function() {
+                const userId = $(this).data('user-id');
+                loadUserStories(userId, users);
+            });
+        }
+        
+        // Load stories for a specific user
+        function loadUserStories(userId, users) {
+            const user = users[userId];
+            if (!user || !user.stories || user.stories.length === 0) return;
+            
+            // Load first story of the user
+            const firstStory = user.stories[0];
+            displayStory(firstStory, user);
+        }
+        
+        // Display a story
+        function displayStory(story, user) {
+            // Update header information
+            $('#storyUserAvatar').attr('src', 'assets/uploads/profiles/' + user.profile_pic);
+            $('#storyUsername').text(user.username);
+            
+            // Format time ago
+            const storyTime = new Date(story.created_at);
+            const now = new Date();
+            const diffMs = now - storyTime;
+            const diffMinutes = Math.floor(diffMs / (1000 * 60));
+            const diffHours = Math.floor(diffMinutes / 60);
+            const diffDays = Math.floor(diffHours / 24);
+            
+            let timeAgoText = '';
+            if (diffMinutes < 1) {
+                timeAgoText = 'now';
+            } else if (diffMinutes < 60) {
+                timeAgoText = `${diffMinutes}m`;
+            } else if (diffHours < 24) {
+                timeAgoText = `${diffHours}h`;
+            } else {
+                timeAgoText = `${diffDays}d`;
+            }
+            
+            $('#storyTimeAgo').text(timeAgoText);
+            
+            // Display story content
+            let contentHtml = '';
+            if (story.file_type === 'video') {
+                contentHtml = `<video src="assets/uploads/chats/${story.file_path}" class="story-video" autoplay muted loop></video>`;
+            } else {
+                contentHtml = `<img src="assets/uploads/chats/${story.file_path}" class="story-image" alt="Story">`;
+            }
+            $('#storyContentContainer').html(contentHtml);
+        }
+        
+        // Navigate through stories
+        function navigateStories(direction) {
+            // This is a simplified version - in a full implementation, you would track current story
+            console.log('Navigating stories:', direction);
+        }
+        
+        // Add story functionality
+        function addStory() {
+            // Create a hidden file input for story upload
+            const fileInput = $('<input type="file" accept="image/*,video/*" class="file-input" id="storyFileInput">');
+            $('body').append(fileInput);
+            
+            // Trigger file selection
+            fileInput.click();
+            
+            // Handle file selection
+            fileInput.on('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    uploadStory(file);
+                }
+                // Remove the temporary file input
+                fileInput.remove();
+            });
+        }
+        
+        // Upload story to server
+        function uploadStory(file) {
+            const formData = new FormData();
+            formData.append('story_file', file);
+            formData.append('is_permanent', false); // Stories expire after 24 hours by default
+            
+            // Show upload progress
+            showToast('Uploading story...', 'info');
+            
+            $.ajax({
+                url: 'stories/upload_story.php',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    try {
+                        const data = JSON.parse(response);
+                        if (data.success) {
+                            showToast('Story uploaded successfully', 'success');
+                            // Refresh the stories list
+                            refreshStories();
+                        } else {
+                            showToast(data.message || 'Failed to upload story', 'error');
+                        }
+                    } catch (e) {
+                        showToast('Failed to upload story', 'error');
+                    }
+                },
+                error: function() {
+                    showToast('Failed to upload story', 'error');
+                }
+            });
+        }
+        
+        // Refresh stories list
+        function refreshStories() {
+            $.ajax({
+                url: 'stories/get_active_stories.php',
+                type: 'GET',
+                success: function(response) {
+                    try {
+                        const data = JSON.parse(response);
+                        if (data.success && data.stories) {
+                            renderStoriesSidebar(data.stories);
+                        }
+                    } catch (e) {
+                        showToast('Failed to refresh stories', 'error');
+                    }
+                },
+                error: function() {
+                    showToast('Failed to refresh stories', 'error');
+                }
+            });
+        }
+
+        // Render stories in sidebar
+        function renderStoriesSidebar(stories) {
+            const $storiesList = $('.stories-list');
+            // Remove all story items except add-story and view-all
+            $storiesList.find('.story-item').not('.add-story, #viewAllStoriesBtn').remove();
+            if (stories.length === 0) {
+                $storiesList.append('<div style="padding: 16px; color: var(--text-secondary); text-align: center; font-size: 14px;">No stories available</div>');
+            } else {
+                stories.forEach(story => {
+                    $storiesList.append(`
+                        <div class="story-item" data-story-id="${story.story_id}">
+                            <div class="story-avatar-container">
+                                <img src="assets/uploads/profiles/${story.profile_pic}" class="story-avatar" alt="${story.username}">
+                            </div>
+                            <div class="story-username">${story.username}</div>
+                        </div>
+                    `);
+                });
+            }
+        }
+
+        // Show file picker when Add Story is clicked
+        $('#addStoryBtn').on('click', function() {
+            $('#storyFileInput').val('');
+            $('#storyFileInput').click();
+        });
+
+        // Handle file selection and upload
+        $('#storyFileInput').on('change', function() {
+            const file = this.files[0];
+            if (!file) return;
+            const formData = new FormData();
+            formData.append('story_file', file);
+
+            $.ajax({
+                url: 'stories/upload_story.php',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                beforeSend: function() {
+                    showToast('Uploading story...', 'info');
+                },
+                success: function(response) {
+                    try {
+                        const data = JSON.parse(response);
+                        if (data.success) {
+                            showToast('Story uploaded!', 'success');
+                            loadStories(); // Reload stories after upload
+                        } else {
+                            showToast(data.message || 'Failed to upload story', 'error');
+                        }
+                    } catch (e) {
+                        showToast('Failed to upload story', 'error');
+                    }
+                },
+                error: function() {
+                    showToast('Failed to upload story', 'error');
+                }
+            });
+        });
+        // Close stories viewer modal when close button is clicked
+        $(document).on('click', '#closeStoriesBtn', function() {
+            $('#storiesViewerModal').addClass('hidden');
+            $('#modalOverlay').addClass('hidden');
+        });
+
+        // Also close when clicking the overlay
+        $('#modalOverlay').on('click', function() {
+            $('#storiesViewerModal').addClass('hidden');
+            $(this).addClass('hidden');
+        });
     </script>
 </body>
 </html>

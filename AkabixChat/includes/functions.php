@@ -1,4 +1,7 @@
 <?php
+// Include enhanced story functions
+require_once 'story_functions.php';
+
 function getRecentChats($conn, $user_id, $limit = 20) {
     $sql = "SELECT c.chat_id, c.sender_id, c.receiver_id, c.message AS last_message, c.message_type, c.is_read,
                    c.created_at AS last_message_time, c.sender_id AS last_sender_id,
@@ -23,25 +26,21 @@ function getRecentChats($conn, $user_id, $limit = 20) {
 }
 
 function getActiveStories($conn, $user_id, $limit = 10) {
-    $stmt = $conn->prepare("
-        SELECT s.*, u.username, u.profile_pic 
-        FROM stories s
-        JOIN friends f ON (
-            (f.user1_id = ? AND f.user2_id = s.user_id) OR 
-            (f.user2_id = ? AND f.user1_id = s.user_id)
-        )
-        JOIN users u ON s.user_id = u.user_id
-        WHERE s.expires_at > NOW() AND f.status = 'accepted'
-        ORDER BY s.created_at DESC
-        LIMIT ?
-    ");
-    
-    $stmt->bind_param("iii", $user_id, $user_id, $limit);
+    $sql = "SELECT s.story_id, s.user_id, s.file_path, s.file_type, s.created_at, u.username, u.profile_pic
+            FROM stories s
+            JOIN users u ON u.user_id = s.user_id
+            WHERE s.created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+            ORDER BY s.created_at DESC
+            LIMIT ?";
+    $stmt = $conn->prepare($sql);
+    $stmt->bind_param("i", $limit);
     $stmt->execute();
     $result = $stmt->get_result();
-    $stories = $result->fetch_all(MYSQLI_ASSOC);
+    $stories = [];
+    while ($row = $result->fetch_assoc()) {
+        $stories[] = $row;
+    }
     $stmt->close();
-    
     return $stories;
 }
 
