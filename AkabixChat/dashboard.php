@@ -797,7 +797,7 @@ updateUserStatus($conn, $user_id, 'online');
         /* ATTACHMENT MENU */
         .attachment-menu {
             position: absolute;
-            bottom: 100%;
+            bottom: 60px; /* Place above input area */
             left: 0;
             background: var(--white);
             border-radius: 8px;
@@ -806,6 +806,7 @@ updateUserStatus($conn, $user_id, 'online');
             margin-bottom: 8px;
             z-index: 100;
             min-width: 200px;
+            display: none;
         }
 
         .attachment-option {
@@ -842,6 +843,22 @@ updateUserStatus($conn, $user_id, 'online');
         /* EMOJI PICKER */
         .emoji-picker {
             position: absolute;
+            bottom: 60px; /* Place above input area */
+            right: 0;
+            width: 320px;
+            height: 320px;
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow-heavy);
+            margin-bottom: 8px;
+            z-index: 100;
+            display: none;
+        }
+        .emoji-picker.show {
+            display: flex !important;
+        }
+        /* .emoji-picker {
+            position: absolute;
             bottom: 100%;
             right: 0;
             width: 320px;
@@ -853,7 +870,7 @@ updateUserStatus($conn, $user_id, 'online');
             z-index: 100;
             display: flex;
             flex-direction: column;
-        }
+        } */
 
         .emoji-picker-header {
             display: flex;
@@ -1287,6 +1304,7 @@ updateUserStatus($conn, $user_id, 'online');
             bottom: 0;
             right: 0;
             box-shadow: 0 0 0 1px rgba(0,0,0,0.1);
+            z-index: 2;
         }
 
         .notification-badge {
@@ -1576,6 +1594,9 @@ updateUserStatus($conn, $user_id, 'online');
                 min-width: 180px;
             }
         }
+    .attachment-menu.show {
+        display: block !important;
+    }
     </style>
 </head>
 <body>
@@ -1664,7 +1685,7 @@ updateUserStatus($conn, $user_id, 'online');
                                     <div class="chat-time"><?php echo formatTime($chat['last_message_time']); ?></div>
                                 </div>
                                 <div class="chat-preview">
-                                    <?php if ($chat['last_sender_id'] == $user_id): ?>
+                                    <?php if (isset($chat['last_sender_id']) && $chat['last_sender_id'] == $user_id): ?>
                                         <i class="fas fa-check-double <?php echo $chat['is_read'] ? 'read' : 'delivered'; ?>"></i>
                                     <?php endif; ?>
                                     <span><?php echo htmlspecialchars(truncateMessage($chat['last_message'], 35)); ?></span>
@@ -1719,9 +1740,9 @@ updateUserStatus($conn, $user_id, 'online');
                 <!-- Chat Header -->
                 <div class="chat-header">
                     <i class="fas fa-arrow-left menu-btn hidden" id="backToContacts" style="margin-right: 8px; cursor: pointer; padding: 8px;"></i>
-                    <div class="profile-pic-container" style="cursor: pointer;" id="chatHeaderProfile">
+                    <div class="profile-pic-container" style="cursor: pointer; position: relative;" id="chatHeaderProfile">
                         <img src="" class="profile-pic" id="activeChatProfilePic">
-                        <div class="online-indicator hidden" id="activeChatOnlineIndicator"></div>
+                        <div class="online-indicator hidden" id="activeChatOnlineIndicator" style="z-index: 2;"></div>
                     </div>
                     <div class="chat-header-info">
                         <div class="chat-title" id="activeChatTitle"></div>
@@ -1753,7 +1774,7 @@ updateUserStatus($conn, $user_id, 'online');
                 <!-- Message Input Container -->
                 <div class="message-input-container">
                     <!-- Attachment Menu -->
-                    <div class="attachment-menu hidden" id="attachmentMenu">
+                    <div class="attachment-menu" id="attachmentMenu">
                         <div class="attachment-option" data-type="photo">
                             <div class="attachment-icon photo"><i class="fas fa-image"></i></div>
                             <div>
@@ -1792,7 +1813,7 @@ updateUserStatus($conn, $user_id, 'online');
                     </div>
 
                     <!-- Emoji Picker -->
-                    <div class="emoji-picker hidden" id="emojiPicker">
+                    <div class="emoji-picker" id="emojiPicker">
                         <div class="emoji-picker-header">
                             <div class="emoji-categories">
                                 <div class="emoji-category active" data-category="smileys">😀</div>
@@ -1814,6 +1835,7 @@ updateUserStatus($conn, $user_id, 'online');
 
                     <div class="input-actions">
                         <i class="fas fa-paperclip attachment-btn" id="attachmentBtn"></i>
+                        <i class="fas fa-smile emoji-btn" id="emojiBtn"></i>
                     </div>
 
                     <div class="message-input-wrapper">
@@ -1821,7 +1843,6 @@ updateUserStatus($conn, $user_id, 'online');
                     </div>
 
                     <div class="input-actions">
-                        <i class="fas fa-smile emoji-btn" id="emojiBtn"></i>
                         <button class="send-btn" id="sendMessageBtn">
                             <i class="fas fa-microphone" id="sendIcon"></i>
                         </button>
@@ -2101,6 +2122,7 @@ updateUserStatus($conn, $user_id, 'online');
             messageInput.focus();
             
             // Update send button state
+           
             updateSendButtonState();
             autoResizeTextarea();
         }
@@ -2175,18 +2197,18 @@ updateUserStatus($conn, $user_id, 'online');
                 }
             });
 
-            // Attachment button
+            // File attachment icon click
             $('#attachmentBtn').on('click', function(e) {
                 e.stopPropagation();
-                $('#attachmentMenu').toggleClass('hidden');
-                $('#emojiPicker').addClass('hidden');
+                $('#attachmentMenu').toggleClass('show');
+                $('#emojiPicker').removeClass('show');
             });
 
-            // Emoji button
+            // Emoji icon click
             $('#emojiBtn').on('click', function(e) {
-                e.stopPropagation();
-                $('#emojiPicker').toggleClass('hidden');
-                $('#attachmentMenu').addClass('hidden');
+                 e.stopPropagation();
+                $('#emojiPicker').toggleClass('show');
+                $('#attachmentMenu').removeClass('show');
             });
 
             // Attachment menu options
@@ -2276,11 +2298,11 @@ updateUserStatus($conn, $user_id, 'online');
 
             // Hide menus when clicking elsewhere
             $(document).on('click', function(e) {
-                if (!$(e.target).closest('.attachment-btn, #attachmentMenu').length) {
-                    $('#attachmentMenu').addClass('hidden');
+                if (!$(e.target).closest('#attachmentBtn, #attachmentMenu').length) {
+                    $('#attachmentMenu').removeClass('show');
                 }
-                if (!$(e.target).closest('.emoji-btn, #emojiPicker').length) {
-                    $('#emojiPicker').addClass('hidden');
+                if (!$(e.target).closest('#emojiBtn, #emojiPicker').length) {
+                    $('#emojiPicker').removeClass('show');
                 }
             });
 
@@ -2341,7 +2363,8 @@ updateUserStatus($conn, $user_id, 'online');
                 isTyping = false;
                 // Send not typing status to server
                 $.post('includes/update_typing_status.php', {
-                    chat_id: currentChatId,
+                    user_id: currentUserId,
+                    partner_id: currentPartnerId,
                     is_typing: false
                 });
             }, 1000);
@@ -2376,6 +2399,12 @@ updateUserStatus($conn, $user_id, 'online');
             currentUserId = userId;
             currentPartnerId = partnerId;
             currentUsername = username;
+            
+            // Set currentChatId by finding the chat item
+            const chatItem = $(`.chat-item[data-user-id="${partnerId}"]`);
+            if (chatItem.length) {
+                currentChatId = chatItem.data('chat-id');
+            }
 
             $('#chatMessages').html('<div class="loading" style="text-align: center; padding: 40px;">Loading messages...</div>');
 
@@ -2421,6 +2450,8 @@ updateUserStatus($conn, $user_id, 'online');
                             // Show specific error message from server
                             const errorMessage = data.message || 'Failed to load messages.';
                             $('#chatMessages').html('<div style="text-align: center; padding: 40px; color: var(--text-secondary);">' + errorMessage + '</div>');
+                            // Log the error for debugging
+                            console.error('Chat load error:', errorMessage);
                         }
                     } catch (e) {
                         $('#chatMessages').html('<div style="text-align: center; padding: 40px; color: var(--text-secondary);">Error loading chat. Please try again.</div>');
@@ -2604,7 +2635,7 @@ updateUserStatus($conn, $user_id, 'online');
 
         // Handle file upload
         function handleFileUpload(files) {
-            if (!files.length || !currentChatId) return;
+            if (!files.length || !currentPartnerId) return;
             
             Array.from(files).forEach(file => {
                 uploadFile(file);
@@ -2635,20 +2666,27 @@ updateUserStatus($conn, $user_id, 'online');
                 processData: false,
                 contentType: false,
                 success: function(response) {
-                    try {
-                        const data = JSON.parse(response);
-                        if (data.success) {
-                            // Add message to UI
-                            appendMessage(data.message);
-                            updateChatListItem(currentChatId, `📎 ${file.name}`, new Date().toISOString());
-                            showToast('File uploaded successfully', 'success');
-                        } else {
-                            showToast(data.message || 'Failed to upload file', 'error');
-                        }
-                    } catch (e) {
-                        showToast('Failed to upload file', 'error');
-                    }
-                },
+                            try {
+                                const data = JSON.parse(response);
+                                if (data.success) {
+                                    // Add message to UI
+                                    appendMessage(data.message);
+                                    // Update the chat list item with the new message
+                                    if (currentPartnerId && data.message) {
+                                        // Find the chat item for this partner and update it
+                                        const chatItem = $(`.chat-item[data-user-id="${currentPartnerId}"]`);
+                                        if (chatItem.length) {
+                                            updateChatListItem(chatItem.data('chat-id'), data.message.message, data.message.created_at);
+                                        }
+                                    }
+                                    showToast('File uploaded successfully', 'success');
+                                } else {
+                                    showToast(data.message || 'Failed to upload file', 'error');
+                                }
+                            } catch (e) {
+                                showToast('Failed to upload file', 'error');
+                            }
+                        },
                 error: function() {
                     showToast('Failed to upload file', 'error');
                 }
@@ -2844,7 +2882,6 @@ updateUserStatus($conn, $user_id, 'online');
                         if (data.status === 'blocked') {
                             showToast('You are blocked by this user', 'error');
                         } else if (data.status === 'pending') {
-                            showToast('Friend request sent. Waiting for acceptance', 'info');
                         } else {
                             showToast(data.message || 'Failed to start chat', 'error');
                         }
@@ -2875,10 +2912,10 @@ updateUserStatus($conn, $user_id, 'online');
                 $.ajax({
                     url: 'includes/check_new_messages.php',
                     type: 'POST',
-                    data: { 
+                    data: {
                         user_id: currentUserId,
                         partner_id: currentPartnerId,
-                        last_message_id: lastMessageId 
+                        last_message_id: lastMessageId
                     },
                     success: function(response) {
                     try {
@@ -2888,7 +2925,7 @@ updateUserStatus($conn, $user_id, 'online');
                                 appendMessage(message);
                                 lastMessageId = Math.max(lastMessageId, parseInt(message.message_id));
                             });
-                            markMessagesAsRead(currentChatId);
+                            markMessagesAsRead(currentUserId, currentPartnerId);
                         }
                     } catch (e) {
                         console.error('Error checking new messages:', e);

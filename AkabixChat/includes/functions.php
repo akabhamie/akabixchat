@@ -1,7 +1,7 @@
 <?php
 function getRecentChats($conn, $user_id, $limit = 20) {
     $sql = "SELECT c.chat_id, c.sender_id, c.receiver_id, c.message AS last_message, c.message_type, c.is_read,
-                   c.created_at AS last_message_time,
+                   c.created_at AS last_message_time, c.sender_id AS last_sender_id,
                    u.username, u.profile_pic, u.status, u.last_seen,
                    (SELECT COUNT(*) FROM chats WHERE receiver_id = ? AND sender_id = u.user_id AND is_read = 0) AS unread_count
             FROM chats c
